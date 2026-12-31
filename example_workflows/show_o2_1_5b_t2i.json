@@ -1,0 +1,1373 @@
+{
+  "id": "5d363173-6da3-51fe-a019-f31765f484b0",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "a743bce8-4db0-5d23-8fd6-73196bd3c5ec",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        360,
+        140
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "resolution",
+          "type": "COMBO",
+          "link": null,
+          "label": "Resolution",
+          "widget": {
+            "name": "resolution"
+          }
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "COMBO",
+          "link": null,
+          "label": "Aspect Ratio",
+          "widget": {
+            "name": "aspect_ratio"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Width",
+          "name": "width",
+          "type": "INT",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Width"
+        },
+        {
+          "localized_name": "Height",
+          "name": "height",
+          "type": "INT",
+          "links": [
+            2
+          ],
+          "slot_index": 1,
+          "label": "Height"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": []
+      },
+      "title": "Size",
+      "widgets_values": [
+        "432px (1.5B Native)",
+        "1:1 (Square)"
+      ],
+      "widgets_values_named": {
+        "resolution": "432px (1.5B Native)",
+        "aspect_ratio": "1:1 (Square)"
+      }
+    },
+    {
+      "id": 2,
+      "type": "b9f4b868-a8cf-56a4-aec0-0a87465e142c",
+      "pos": [
+        430,
+        0
+      ],
+      "size": [
+        500,
+        320
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 1,
+          "label": "Width",
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 2,
+          "label": "Height",
+          "widget": {
+            "name": "height"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0,
+          "label": "Image"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "Show-o2 1.5B T2I",
+      "widgets_values": [
+        "A cozy wooden bookstore interior at dusk, warm glowing pendant lamps, shelves filled with vintage books, crisp photorealistic detail.",
+        42,
+        432,
+        432
+      ],
+      "widgets_values_named": {
+        "prompt": "A cozy wooden bookstore interior at dusk, warm glowing pendant lamps, shelves filled with vintage books, crisp photorealistic detail.",
+        "seed": 42,
+        "width": 432,
+        "height": 432
+      }
+    },
+    {
+      "id": 3,
+      "type": "SaveImage",
+      "pos": [
+        1000,
+        0
+      ],
+      "size": [
+        390,
+        390
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "title": "Save Image",
+      "widgets_values": [
+        "Show_o2_1_5B_T2I"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Show_o2_1_5B_T2I"
+      }
+    },
+    {
+      "id": 4,
+      "type": "MarkdownNote",
+      "pos": [
+        430,
+        405
+      ],
+      "size": [
+        500,
+        195
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "Show-o2 1.5B T2I",
+      "widgets_values": [
+        "### Show-o2 1.5B T2I (INT8 ConvRot)\n- **Model:** `show-o2-1.5B-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o2-1.5B-ConvRot`).\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `do_shift=False`.\n- **Custom Node:** `ComfyUI-Show-o`."
+      ],
+      "widgets_values_named": {
+        "text": "### Show-o2 1.5B T2I (INT8 ConvRot)\n- **Model:** `show-o2-1.5B-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o2-1.5B-ConvRot`).\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `do_shift=False`.\n- **Custom Node:** `ComfyUI-Show-o`."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      2,
+      "INT"
+    ],
+    [
+      2,
+      1,
+      1,
+      2,
+      3,
+      "INT"
+    ],
+    [
+      3,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "a743bce8-4db0-5d23-8fd6-73196bd3c5ec",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 8,
+          "lastLinkId": 14,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Size",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            1700,
+            0,
+            180,
+            104
+          ]
+        },
+        "inputs": [
+          {
+            "id": "f9f3e2b1-5046-5741-9373-ce09104f52ad",
+            "name": "resolution",
+            "type": "COMBO",
+            "linkIds": [
+              1
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Resolution",
+            "localized_name": "Resolution"
+          },
+          {
+            "id": "eeb5cbe7-34b2-5f63-9e04-88c6f41ee2d0",
+            "name": "aspect_ratio",
+            "type": "COMBO",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Aspect Ratio",
+            "localized_name": "Aspect Ratio"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "1f834715-81f1-55a1-9fe3-33d4b93fd642",
+            "name": "width",
+            "type": "INT",
+            "linkIds": [
+              13
+            ],
+            "pos": [
+              1720,
+              30
+            ],
+            "label": "Width"
+          },
+          {
+            "id": "6626ca13-3d6f-5416-8f45-a5492e97a665",
+            "name": "height",
+            "type": "INT",
+            "linkIds": [
+              14
+            ],
+            "pos": [
+              1720,
+              58
+            ],
+            "label": "Height"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "CustomCombo",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              360,
+              180
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "choice",
+                "name": "choice",
+                "type": "COMBO",
+                "link": 1,
+                "widget": {
+                  "name": "choice"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INDEX",
+                "name": "INDEX",
+                "type": "INT",
+                "links": [
+                  7,
+                  10
+                ],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CustomCombo"
+            },
+            "title": "Resolution",
+            "widgets_values": [
+              "432px (1.5B Native)",
+              -1,
+              "432px (1.5B Native)",
+              "512px",
+              ""
+            ]
+          },
+          {
+            "id": 2,
+            "type": "CustomCombo",
+            "pos": [
+              0,
+              240
+            ],
+            "size": [
+              360,
+              180
+            ],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "choice",
+                "name": "choice",
+                "type": "COMBO",
+                "link": 2,
+                "widget": {
+                  "name": "choice"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  3,
+                  4
+                ],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INDEX",
+                "name": "INDEX",
+                "type": "INT",
+                "links": [],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "CustomCombo"
+            },
+            "title": "Aspect Ratio",
+            "widgets_values": [
+              "1:1 (Square)",
+              -1,
+              "1:1 (Square)",
+              "4:3 (Landscape)",
+              "3:4 (Portrait)",
+              "16:9 (Widescreen)",
+              "9:16 (Vertical)",
+              ""
+            ]
+          },
+          {
+            "id": 3,
+            "type": "RegexExtract",
+            "pos": [
+              420,
+              180
+            ],
+            "size": [
+              320,
+              200
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "string",
+                "name": "string",
+                "type": "STRING",
+                "link": 3,
+                "widget": {
+                  "name": "string"
+                }
+              },
+              {
+                "localized_name": "regex_pattern",
+                "name": "regex_pattern",
+                "type": "STRING",
+                "link": null,
+                "widget": {
+                  "name": "regex_pattern"
+                }
+              },
+              {
+                "localized_name": "mode",
+                "name": "mode",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "mode"
+                }
+              },
+              {
+                "localized_name": "case_insensitive",
+                "name": "case_insensitive",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "case_insensitive"
+                }
+              },
+              {
+                "localized_name": "multiline",
+                "name": "multiline",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "multiline"
+                }
+              },
+              {
+                "localized_name": "dotall",
+                "name": "dotall",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "dotall"
+                }
+              },
+              {
+                "localized_name": "group_index",
+                "name": "group_index",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "group_index"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "matches",
+                "name": "matches",
+                "type": "STRING",
+                "links": [],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "RegexExtract"
+            },
+            "title": "Extract ratio W",
+            "widgets_values": [
+              "",
+              "^(\\d+):(\\d+)",
+              "First Group",
+              false,
+              false,
+              false,
+              1
+            ]
+          },
+          {
+            "id": 4,
+            "type": "RegexExtract",
+            "pos": [
+              420,
+              420
+            ],
+            "size": [
+              320,
+              200
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "string",
+                "name": "string",
+                "type": "STRING",
+                "link": 4,
+                "widget": {
+                  "name": "string"
+                }
+              },
+              {
+                "localized_name": "regex_pattern",
+                "name": "regex_pattern",
+                "type": "STRING",
+                "link": null,
+                "widget": {
+                  "name": "regex_pattern"
+                }
+              },
+              {
+                "localized_name": "mode",
+                "name": "mode",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "mode"
+                }
+              },
+              {
+                "localized_name": "case_insensitive",
+                "name": "case_insensitive",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "case_insensitive"
+                }
+              },
+              {
+                "localized_name": "multiline",
+                "name": "multiline",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "multiline"
+                }
+              },
+              {
+                "localized_name": "dotall",
+                "name": "dotall",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "dotall"
+                }
+              },
+              {
+                "localized_name": "group_index",
+                "name": "group_index",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "group_index"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "STRING",
+                "name": "STRING",
+                "type": "STRING",
+                "links": [
+                  6
+                ],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "matches",
+                "name": "matches",
+                "type": "STRING",
+                "links": [],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "RegexExtract"
+            },
+            "title": "Extract ratio H",
+            "widgets_values": [
+              "",
+              "^(\\d+):(\\d+)",
+              "First Group",
+              false,
+              false,
+              false,
+              2
+            ]
+          },
+          {
+            "id": 5,
+            "type": "ComfyNumberConvert",
+            "pos": [
+              800,
+              180
+            ],
+            "size": [
+              220,
+              80
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "INT,FLOAT,STRING",
+                "link": 5
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  8,
+                  11
+                ],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyNumberConvert"
+            },
+            "title": "Ratio W int",
+            "widgets_values": []
+          },
+          {
+            "id": 6,
+            "type": "ComfyNumberConvert",
+            "pos": [
+              800,
+              420
+            ],
+            "size": [
+              220,
+              80
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "value",
+                "name": "value",
+                "type": "INT,FLOAT,STRING",
+                "link": 6
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  9,
+                  12
+                ],
+                "slot_index": 1
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyNumberConvert"
+            },
+            "title": "Ratio H int",
+            "widgets_values": []
+          },
+          {
+            "id": 7,
+            "type": "ComfyMathExpression",
+            "pos": [
+              1100,
+              60
+            ],
+            "size": [
+              420,
+              160
+            ],
+            "flags": {},
+            "order": 6,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "expression",
+                "name": "expression",
+                "type": "STRING",
+                "link": null,
+                "widget": {
+                  "name": "expression"
+                }
+              },
+              {
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 7,
+                "shape": 7
+              },
+              {
+                "localized_name": "values.b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 8,
+                "shape": 7
+              },
+              {
+                "localized_name": "values.c",
+                "name": "values.c",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 9,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  13
+                ],
+                "slot_index": 1
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": [],
+                "slot_index": 2
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "title": "Calculate width",
+            "widgets_values": [
+              "max(256, min(768, round(sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * b / c) * min(1, 768 / max(sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * b / c), sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * c / b))) / 16) * 16))"
+            ]
+          },
+          {
+            "id": 8,
+            "type": "ComfyMathExpression",
+            "pos": [
+              1100,
+              280
+            ],
+            "size": [
+              420,
+              160
+            ],
+            "flags": {},
+            "order": 7,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "expression",
+                "name": "expression",
+                "type": "STRING",
+                "link": null,
+                "widget": {
+                  "name": "expression"
+                }
+              },
+              {
+                "localized_name": "values.a",
+                "name": "values.a",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 10,
+                "shape": 7
+              },
+              {
+                "localized_name": "values.b",
+                "name": "values.b",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 11,
+                "shape": 7
+              },
+              {
+                "localized_name": "values.c",
+                "name": "values.c",
+                "type": "FLOAT,INT,BOOLEAN",
+                "link": 12,
+                "shape": 7
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "FLOAT",
+                "name": "FLOAT",
+                "type": "FLOAT",
+                "links": [],
+                "slot_index": 0
+              },
+              {
+                "localized_name": "INT",
+                "name": "INT",
+                "type": "INT",
+                "links": [
+                  14
+                ],
+                "slot_index": 1
+              },
+              {
+                "localized_name": "BOOL",
+                "name": "BOOL",
+                "type": "BOOLEAN",
+                "links": [],
+                "slot_index": 2
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ComfyMathExpression"
+            },
+            "title": "Calculate height",
+            "widgets_values": [
+              "max(256, min(768, round(sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * c / b) * min(1, 768 / max(sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * b / c), sqrt(((186624)*int(a==0) + (262144)*int(a==1)) * c / b))) / 16) * 16))"
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 1,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 2,
+            "target_slot": 0,
+            "type": "COMBO"
+          },
+          {
+            "id": 3,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": 3,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 4,
+            "origin_id": 2,
+            "origin_slot": 0,
+            "target_id": 4,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 5,
+            "origin_id": 3,
+            "origin_slot": 0,
+            "target_id": 5,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 6,
+            "origin_id": 4,
+            "origin_slot": 0,
+            "target_id": 6,
+            "target_slot": 0,
+            "type": "STRING"
+          },
+          {
+            "id": 7,
+            "origin_id": 1,
+            "origin_slot": 1,
+            "target_id": 7,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 8,
+            "origin_id": 5,
+            "origin_slot": 1,
+            "target_id": 7,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 9,
+            "origin_id": 6,
+            "origin_slot": 1,
+            "target_id": 7,
+            "target_slot": 3,
+            "type": "INT"
+          },
+          {
+            "id": 10,
+            "origin_id": 1,
+            "origin_slot": 1,
+            "target_id": 8,
+            "target_slot": 1,
+            "type": "INT"
+          },
+          {
+            "id": 11,
+            "origin_id": 5,
+            "origin_slot": 1,
+            "target_id": 8,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 12,
+            "origin_id": 6,
+            "origin_slot": 1,
+            "target_id": 8,
+            "target_slot": 3,
+            "type": "INT"
+          },
+          {
+            "id": 13,
+            "origin_id": 7,
+            "origin_slot": 1,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "INT"
+          },
+          {
+            "id": 14,
+            "origin_id": 8,
+            "origin_slot": 1,
+            "target_id": -20,
+            "target_slot": 1,
+            "type": "INT"
+          }
+        ]
+      },
+      {
+        "id": "b9f4b868-a8cf-56a4-aec0-0a87465e142c",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 1,
+          "lastLinkId": 5,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Show-o2 1.5B T2I",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            160
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            600,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "29d3973b-7e8e-583c-8b66-a973a5bb7d71",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              1
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "4658beea-d818-5b73-a4b4-01ffb136d919",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          },
+          {
+            "id": "b4929fb0-7932-5a82-9502-3e97751467ec",
+            "name": "width",
+            "type": "INT",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              86
+            ],
+            "label": "Width",
+            "localized_name": "Width"
+          },
+          {
+            "id": "f3e0398c-bea6-52de-b44d-d0ed39cb7d7a",
+            "name": "height",
+            "type": "INT",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              114
+            ],
+            "label": "Height",
+            "localized_name": "Height"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "7515bfdd-7bd2-566a-8077-950029ec155e",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              5
+            ],
+            "pos": [
+              620,
+              30
+            ],
+            "label": "Image"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "Showo2T2I",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              340
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model_name",
+                "name": "model_name",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "model_name"
+                }
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 1,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "link": 2,
+                "widget": {
+                  "name": "width"
+                }
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "link": 3,
+                "widget": {
+                  "name": "height"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 4,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "steps"
+                }
+              },
+              {
+                "localized_name": "guidance_scale",
+                "name": "guidance_scale",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "guidance_scale"
+                }
+              },
+              {
+                "localized_name": "time_shifting_factor",
+                "name": "time_shifting_factor",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "time_shifting_factor"
+                }
+              },
+              {
+                "localized_name": "do_shift",
+                "name": "do_shift",
+                "type": "BOOLEAN",
+                "link": null,
+                "widget": {
+                  "name": "do_shift"
+                }
+              },
+              {
+                "localized_name": "precision",
+                "name": "precision",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "precision"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  5
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "Showo2T2I",
+              "models": [
+                {
+                  "name": "show-o2-1.5B-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/Show-o2-1.5B-ConvRot/resolve/main/show-o2-1.5B-int8-convrot.safetensors",
+                  "directory": "showo",
+                  "hash": "a6e0fe9bffd5e8eb2c3e46d8fbcc8da12c9912bc9898827dcc95a9aaef5848b4",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "Show-o2 T2I",
+            "widgets_values": [
+              "show-o2-1.5B-int8-convrot.safetensors",
+              "A cozy wooden bookstore interior at dusk, warm glowing pendant lamps, shelves filled with vintage books, crisp photorealistic detail.",
+              432,
+              432,
+              42,
+              "randomize",
+              50,
+              7.5,
+              3.0,
+              false,
+              "bfloat16"
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 1,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 1,
+            "target_slot": 2,
+            "type": "INT"
+          },
+          {
+            "id": 3,
+            "origin_id": -10,
+            "origin_slot": 3,
+            "target_id": 1,
+            "target_slot": 3,
+            "type": "INT"
+          },
+          {
+            "id": 4,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 1,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 5,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -59,9 +59,16 @@ Drag any image below into ComfyUI to load the workflow, or download the JSON dir
 
 <table>
 <tr>
-<td align="center"><img src="example_workflows/show_o2_t2i.png" width="190" alt="Show-o2 T2I"><br><b>Show-o2 T2I</b><br><a href="example_workflows/show_o2_t2i.json">JSON</a> · <a href="example_workflows/show_o2_t2i.png">PNG</a></td>
-<td align="center"><img src="example_workflows/show_o2_understanding.png" width="190" alt="Show-o2 Understanding"><br><b>Show-o2 Understanding</b><br><a href="example_workflows/show_o2_understanding.json">JSON</a> · <a href="example_workflows/show_o2_understanding.png">PNG</a></td>
-<td align="center"><img src="example_workflows/show_o_512_t2i.png" width="190" alt="Show-o 512x512 T2I"><br><b>Show-o 512x512 T2I</b><br><a href="example_workflows/show_o_512_t2i.json">JSON</a> · <a href="example_workflows/show_o_512_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o2_1_5b_hq_t2i.png" width="160" alt="Show-o2 HQ T2I"><br><b>Show-o2 HQ T2I</b><br><a href="example_workflows/show_o2_1_5b_hq_t2i.json">JSON</a> · <a href="example_workflows/show_o2_1_5b_hq_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o2_1_5b_hq_understanding.png" width="160" alt="Show-o2 HQ VQA"><br><b>Show-o2 HQ VQA</b><br><a href="example_workflows/show_o2_1_5b_hq_understanding.json">JSON</a> · <a href="example_workflows/show_o2_1_5b_hq_understanding.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o2_1_5b_t2i.png" width="160" alt="Show-o2 1.5B T2I"><br><b>Show-o2 1.5B T2I</b><br><a href="example_workflows/show_o2_1_5b_t2i.json">JSON</a> · <a href="example_workflows/show_o2_1_5b_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o2_1_5b_understanding.png" width="160" alt="Show-o2 1.5B VQA"><br><b>Show-o2 1.5B VQA</b><br><a href="example_workflows/show_o2_1_5b_understanding.json">JSON</a> · <a href="example_workflows/show_o2_1_5b_understanding.png">PNG</a></td>
+</tr>
+<tr>
+<td align="center"><img src="example_workflows/show_o_512_t2i.png" width="160" alt="Show-o 512 T2I"><br><b>Show-o 512 T2I</b><br><a href="example_workflows/show_o_512_t2i.json">JSON</a> · <a href="example_workflows/show_o_512_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o_512_inpaint.png" width="160" alt="Show-o 512 Inpaint"><br><b>Show-o 512 Inpaint</b><br><a href="example_workflows/show_o_512_inpaint.json">JSON</a> · <a href="example_workflows/show_o_512_inpaint.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o_512_extrapolate.png" width="160" alt="Show-o 512 Extrap"><br><b>Show-o 512 Extrap</b><br><a href="example_workflows/show_o_512_extrapolate.json">JSON</a> · <a href="example_workflows/show_o_512_extrapolate.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o_512_understanding.png" width="160" alt="Show-o 512 VQA"><br><b>Show-o 512 VQA</b><br><a href="example_workflows/show_o_512_understanding.json">JSON</a> · <a href="example_workflows/show_o_512_understanding.png">PNG</a></td>
 </tr>
 </table>
 

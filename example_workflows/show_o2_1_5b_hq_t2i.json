@@ -1,12 +1,12 @@
 {
-  "id": "901e219d-8df2-52b2-8407-ed6b9d952648",
+  "id": "d7b368fc-7252-5f4c-9951-597563734178",
   "revision": 0,
   "last_node_id": 4,
   "last_link_id": 3,
   "nodes": [
     {
       "id": 1,
-      "type": "5b141ddd-c0ec-56f4-9fcb-bd45b3df26a2",
+      "type": "c79e0855-9ed6-5840-b0e5-bdd2c3f41c74",
       "pos": [
         0,
         0
@@ -66,17 +66,17 @@
       },
       "title": "Size",
       "widgets_values": [
-        "1024px (1.5B-HQ Native)",
+        "1024px (HQ Native)",
         "1:1 (Square)"
       ],
       "widgets_values_named": {
-        "resolution": "1024px (1.5B-HQ Native)",
+        "resolution": "1024px (HQ Native)",
         "aspect_ratio": "1:1 (Square)"
       }
     },
     {
       "id": 2,
-      "type": "4f360340-3316-548a-a31b-3f5f6a6d72dd",
+      "type": "abfa0f56-36fc-56e5-a836-9960f73e1ae5",
       "pos": [
         430,
         0
@@ -143,7 +143,7 @@
         "previewExposures": [],
         "control_after_generate": "randomize"
       },
-      "title": "Show-o2 T2I",
+      "title": "Show-o2 1.5B-HQ T2I",
       "widgets_values": [
         "A cozy wooden bookstore interior at dusk, warm glowing pendant lamps, shelves filled with vintage books, crisp photorealistic detail.",
         42,
@@ -202,10 +202,10 @@
       },
       "title": "Save Image",
       "widgets_values": [
-        "Show_o2_T2I"
+        "Show_o2_HQ_T2I"
       ],
       "widgets_values_named": {
-        "filename_prefix": "Show_o2_T2I"
+        "filename_prefix": "Show_o2_HQ_T2I"
       }
     },
     {
@@ -227,12 +227,12 @@
       "properties": {
         "Node name for S&R": "MarkdownNote"
       },
-      "title": "Show-o2 T2I",
+      "title": "Show-o2 1.5B-HQ T2I",
       "widgets_values": [
-        "### Show-o2 (INT8 ConvRot) — Text to Image\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` (or `show-o2-1.5B-int8-convrot.safetensors`) in `ComfyUI/models/showo/`.\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `1024px` for HQ / `432px` for base 1.5B.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+        "### Show-o2 1.5B-HQ T2I (INT8 ConvRot)\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o2-1.5B-HQ-ConvRot`).\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `do_shift=True`.\n- **Custom Node:** `ComfyUI-Show-o`."
       ],
       "widgets_values_named": {
-        "text": "### Show-o2 (INT8 ConvRot) — Text to Image\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` (or `show-o2-1.5B-int8-convrot.safetensors`) in `ComfyUI/models/showo/`.\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `1024px` for HQ / `432px` for base 1.5B.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+        "text": "### Show-o2 1.5B-HQ T2I (INT8 ConvRot)\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o2-1.5B-HQ-ConvRot`).\n- **Defaults:** 50 steps, `guidance_scale=7.5`, `time_shifting_factor=3.0`, `do_shift=True`.\n- **Custom Node:** `ComfyUI-Show-o`."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -281,7 +281,7 @@
   "definitions": {
     "subgraphs": [
       {
-        "id": "5b141ddd-c0ec-56f4-9fcb-bd45b3df26a2",
+        "id": "c79e0855-9ed6-5840-b0e5-bdd2c3f41c74",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -312,7 +312,7 @@
         },
         "inputs": [
           {
-            "id": "8e81cbaf-4521-5a13-a7f0-f1ee11f2227f",
+            "id": "03853ae3-86db-51bd-99ce-9de8e136241a",
             "name": "resolution",
             "type": "COMBO",
             "linkIds": [
@@ -326,7 +326,7 @@
             "localized_name": "Resolution"
           },
           {
-            "id": "6f7b682c-e909-5ae7-93ee-b721cf86f483",
+            "id": "2e0557cd-7988-5867-ab59-63f1dba1d233",
             "name": "aspect_ratio",
             "type": "COMBO",
             "linkIds": [
@@ -342,7 +342,7 @@
         ],
         "outputs": [
           {
-            "id": "a305f78e-3eda-514d-aded-a83a35af4a73",
+            "id": "4cc18401-b195-5690-8033-b7a63b39040a",
             "name": "width",
             "type": "INT",
             "linkIds": [
@@ -355,7 +355,7 @@
             "label": "Width"
           },
           {
-            "id": "8123be02-d01d-50b0-bd73-26610da27449",
+            "id": "7a6609d5-e470-55e5-82c0-dcc2a46cfdb7",
             "name": "height",
             "type": "INT",
             "linkIds": [
@@ -419,11 +419,10 @@
             },
             "title": "Resolution",
             "widgets_values": [
-              "1024px (1.5B-HQ Native)",
+              "1024px (HQ Native)",
               -1,
-              "432px (1.5B Native)",
-              "512px (Standard)",
-              "1024px (1.5B-HQ Native)",
+              "512px (HQ Fast)",
+              "1024px (HQ Native)",
               ""
             ]
           },
@@ -878,7 +877,7 @@
             },
             "title": "Calculate width",
             "widgets_values": [
-              "max(256, min(1280, round(sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * b / c) * min(1, 1280 / max(sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * b / c), sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * c / b))) / 16) * 16))"
+              "max(256, min(1280, round(sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * b / c) * min(1, 1280 / max(sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * b / c), sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * c / b))) / 16) * 16))"
             ]
           },
           {
@@ -957,7 +956,7 @@
             },
             "title": "Calculate height",
             "widgets_values": [
-              "max(256, min(1280, round(sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * c / b) * min(1, 1280 / max(sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * b / c), sqrt(((186624)*int(a==0) + (262144)*int(a==1) + (1048576)*int(a==2)) * c / b))) / 16) * 16))"
+              "max(256, min(1280, round(sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * c / b) * min(1, 1280 / max(sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * b / c), sqrt(((262144)*int(a==0) + (1048576)*int(a==1)) * c / b))) / 16) * 16))"
             ]
           }
         ],
@@ -1077,7 +1076,7 @@
         ]
       },
       {
-        "id": "4f360340-3316-548a-a31b-3f5f6a6d72dd",
+        "id": "abfa0f56-36fc-56e5-a836-9960f73e1ae5",
         "version": 1,
         "state": {
           "lastGroupId": 0,
@@ -1087,7 +1086,7 @@
         },
         "revision": 0,
         "config": {},
-        "name": "Show-o2 T2I",
+        "name": "Show-o2 1.5B-HQ T2I",
         "inputNode": {
           "id": -10,
           "bounding": [
@@ -1108,7 +1107,7 @@
         },
         "inputs": [
           {
-            "id": "2b241d23-a0dc-58bc-8d29-0eefa59d2c2d",
+            "id": "f32d7455-ada1-5f93-9500-b7dfc6e8f5f7",
             "name": "prompt",
             "type": "STRING",
             "linkIds": [
@@ -1122,7 +1121,7 @@
             "localized_name": "Prompt"
           },
           {
-            "id": "effd4314-9b8c-53bf-8270-1f2bb2649b59",
+            "id": "9f47cb9f-8fff-5b75-ab09-c3346249dee9",
             "name": "seed",
             "type": "INT",
             "linkIds": [
@@ -1136,7 +1135,7 @@
             "localized_name": "Seed"
           },
           {
-            "id": "d76bd9f2-10f5-5de7-88b8-054a369b6b4c",
+            "id": "5f3151b2-6b8c-5d4e-a8d1-43e67f107d14",
             "name": "width",
             "type": "INT",
             "linkIds": [
@@ -1150,7 +1149,7 @@
             "localized_name": "Width"
           },
           {
-            "id": "6330f8a0-7836-5645-bc37-cf7d66f2d7ec",
+            "id": "69bea2d0-8510-59b1-abe5-fedcb7482742",
             "name": "height",
             "type": "INT",
             "linkIds": [
@@ -1166,7 +1165,7 @@
         ],
         "outputs": [
           {
-            "id": "82b18721-842a-560b-99c4-3c8300eeeb20",
+            "id": "0edeb8d8-f01f-5f0a-a29f-722f22db61b2",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -1321,7 +1320,7 @@
               50,
               7.5,
               3.0,
-              false,
+              true,
               "bfloat16"
             ]
           }

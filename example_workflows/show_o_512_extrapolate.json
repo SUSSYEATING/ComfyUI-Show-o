@@ -1,5 +1,5 @@
 {
-  "id": "d261120e-c995-5b33-84c5-a1592e10140c",
+  "id": "151f8192-dedb-570c-a8a0-d2bfd93982e3",
   "revision": 0,
   "last_node_id": 4,
   "last_link_id": 2,
@@ -71,26 +71,44 @@
     },
     {
       "id": 2,
-      "type": "125b4e99-ffdc-5a32-9a49-bd8fe1aedd1c",
+      "type": "eddb8648-241b-5f40-94d4-6ebbd395644f",
       "pos": [
         410,
         0
       ],
       "size": [
-        480,
-        260
+        490,
+        320
       ],
       "flags": {},
       "order": 1,
       "mode": 0,
       "inputs": [
         {
-          "name": "question",
+          "name": "prompt",
           "type": "STRING",
           "link": null,
-          "label": "Question",
+          "label": "Prompt",
           "widget": {
-            "name": "question"
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "direction",
+          "type": "COMBO",
+          "link": null,
+          "label": "Direction",
+          "widget": {
+            "name": "direction"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
           }
         },
         {
@@ -102,79 +120,94 @@
       ],
       "outputs": [
         {
-          "localized_name": "Answer",
-          "name": "text",
-          "type": "STRING",
+          "localized_name": "Image",
+          "name": "image",
+          "type": "IMAGE",
           "links": [
             2
           ],
           "slot_index": 0,
-          "label": "Answer"
+          "label": "Image"
         }
       ],
       "properties": {
         "cnr_id": "comfy-core",
-        "previewExposures": []
+        "previewExposures": [],
+        "control_after_generate": "randomize"
       },
-      "title": "Show-o2 Understanding (VQA)",
+      "title": "Show-o 512x512 Extrapolate",
       "widgets_values": [
-        "Describe the image in detail."
+        "A serene winter forest extending into the distance with snow-covered pine trees.",
+        "right",
+        42
       ],
       "widgets_values_named": {
-        "question": "Describe the image in detail."
+        "prompt": "A serene winter forest extending into the distance with snow-covered pine trees.",
+        "direction": "right",
+        "seed": 42
       }
     },
     {
       "id": 3,
-      "type": "PreviewAny",
+      "type": "SaveImage",
       "pos": [
-        960,
+        970,
         0
       ],
       "size": [
-        440,
-        280
+        390,
+        390
       ],
       "flags": {},
       "order": 2,
       "mode": 0,
       "inputs": [
         {
-          "localized_name": "source",
-          "name": "source",
-          "type": "*",
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
           "link": 2
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
         }
       ],
       "outputs": [
         {
-          "localized_name": "STRING",
-          "name": "STRING",
-          "type": "STRING",
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
           "links": [],
           "slot_index": 0
         }
       ],
       "properties": {
-        "Node name for S&R": "PreviewAny"
+        "Node name for S&R": "SaveImage"
       },
-      "title": "Answer",
+      "title": "Save Image",
       "widgets_values": [
-        null,
-        null,
-        null
-      ]
+        "Show_o_512_Extrapolate"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Show_o_512_Extrapolate"
+      }
     },
     {
       "id": 4,
       "type": "MarkdownNote",
       "pos": [
         410,
-        345
+        405
       ],
       "size": [
-        480,
-        165
+        490,
+        175
       ],
       "flags": {},
       "order": 3,
@@ -184,12 +217,12 @@
       "properties": {
         "Node name for S&R": "MarkdownNote"
       },
-      "title": "Show-o2 Understanding (VQA)",
+      "title": "Show-o 512x512 Extrapolate",
       "widgets_values": [
-        "### Show-o2 — Image Understanding (VQA)\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` (or `show-o2-1.5B`) in `ComfyUI/models/showo/`.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+        "### Show-o 512x512 (INT8 ConvRot) — Extrapolate (Outpaint)\n- **Model:** `show-o-512x512-int8-convrot.safetensors` in `ComfyUI/models/showo/`.\n- Extends a `512x512` image into `512x768` or `768x512` (`left`, `right`, `up`, `down`).\n- **Defaults:** 18 steps, `guidance_scale=2.0`, `cosine` schedule. **Custom Node:** `ComfyUI-Show-o`."
       ],
       "widgets_values_named": {
-        "text": "### Show-o2 — Image Understanding (VQA)\n- **Model:** `show-o2-1.5B-HQ-int8-convrot.safetensors` (or `show-o2-1.5B`) in `ComfyUI/models/showo/`.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+        "text": "### Show-o 512x512 (INT8 ConvRot) — Extrapolate (Outpaint)\n- **Model:** `show-o-512x512-int8-convrot.safetensors` in `ComfyUI/models/showo/`.\n- Extends a `512x512` image into `512x768` or `768x512` (`left`, `right`, `up`, `down`).\n- **Defaults:** 18 steps, `guidance_scale=2.0`, `cosine` schedule. **Custom Node:** `ComfyUI-Show-o`."
       },
       "color": "#222",
       "bgcolor": "#000"
@@ -201,7 +234,7 @@
       1,
       0,
       2,
-      1,
+      3,
       "IMAGE"
     ],
     [
@@ -210,7 +243,7 @@
       0,
       3,
       0,
-      "STRING"
+      "IMAGE"
     ]
   ],
   "groups": [],
@@ -230,24 +263,24 @@
   "definitions": {
     "subgraphs": [
       {
-        "id": "125b4e99-ffdc-5a32-9a49-bd8fe1aedd1c",
+        "id": "eddb8648-241b-5f40-94d4-6ebbd395644f",
         "version": 1,
         "state": {
           "lastGroupId": 0,
           "lastNodeId": 1,
-          "lastLinkId": 3,
+          "lastLinkId": 5,
           "lastRerouteId": 0
         },
         "revision": 0,
         "config": {},
-        "name": "Show-o2 Understanding (VQA)",
+        "name": "Show-o 512x512 Extrapolate",
         "inputNode": {
           "id": -10,
           "bounding": [
             -360,
             0,
             180,
-            104
+            160
           ]
         },
         "outputNode": {
@@ -261,8 +294,8 @@
         },
         "inputs": [
           {
-            "id": "e409cd4c-f6e7-5897-b48c-a65c4d60cbc8",
-            "name": "question",
+            "id": "beceacd8-f21d-5e36-b910-c04c8e57e881",
+            "name": "prompt",
             "type": "STRING",
             "linkIds": [
               2
@@ -271,11 +304,39 @@
               -180,
               30
             ],
-            "label": "Question",
-            "localized_name": "Question"
+            "label": "Prompt",
+            "localized_name": "Prompt"
           },
           {
-            "id": "3fc4944f-8cb1-57ef-af7d-39d10bf1e052",
+            "id": "5651c134-f536-5679-b49f-31fd94f0909d",
+            "name": "direction",
+            "type": "COMBO",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Direction",
+            "localized_name": "Direction"
+          },
+          {
+            "id": "cf7b39b4-fe68-5e7f-b347-3989cdc77078",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              4
+            ],
+            "pos": [
+              -180,
+              86
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          },
+          {
+            "id": "b309e58c-5343-5882-af39-77dd51ca05a0",
             "name": "image",
             "type": "IMAGE",
             "linkIds": [
@@ -283,7 +344,7 @@
             ],
             "pos": [
               -180,
-              58
+              114
             ],
             "label": "Image",
             "localized_name": "Image"
@@ -291,31 +352,31 @@
         ],
         "outputs": [
           {
-            "id": "5fa97320-9ac3-5564-a6ae-46dbce4c1a7c",
-            "name": "text",
-            "type": "STRING",
+            "id": "c2ffc387-4ba2-5dfc-80ae-a3b7ddc7c7dd",
+            "name": "image",
+            "type": "IMAGE",
             "linkIds": [
-              3
+              5
             ],
             "pos": [
               620,
               30
             ],
-            "label": "Answer"
+            "label": "Image"
           }
         ],
         "widgets": [],
         "nodes": [
           {
             "id": 1,
-            "type": "Showo2Understanding",
+            "type": "ShowoExtrapolate",
             "pos": [
               0,
               0
             ],
             "size": [
               420,
-              260
+              360
             ],
             "flags": {},
             "order": 0,
@@ -337,21 +398,57 @@
                 }
               },
               {
-                "localized_name": "question",
-                "name": "question",
+                "localized_name": "prompt",
+                "name": "prompt",
                 "type": "STRING",
                 "link": 2,
                 "widget": {
-                  "name": "question"
+                  "name": "prompt"
                 }
               },
               {
-                "localized_name": "max_new_tokens",
-                "name": "max_new_tokens",
+                "localized_name": "direction",
+                "name": "direction",
+                "type": "COMBO",
+                "link": 3,
+                "widget": {
+                  "name": "direction"
+                }
+              },
+              {
+                "localized_name": "offset",
+                "name": "offset",
                 "type": "INT",
                 "link": null,
                 "widget": {
-                  "name": "max_new_tokens"
+                  "name": "offset"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 4,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "steps"
+                }
+              },
+              {
+                "localized_name": "guidance_scale",
+                "name": "guidance_scale",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "guidance_scale"
                 }
               },
               {
@@ -364,12 +461,12 @@
                 }
               },
               {
-                "localized_name": "top_k",
-                "name": "top_k",
-                "type": "INT",
+                "localized_name": "mask_schedule",
+                "name": "mask_schedule",
+                "type": "COMBO",
                 "link": null,
                 "widget": {
-                  "name": "top_k"
+                  "name": "mask_schedule"
                 }
               },
               {
@@ -384,34 +481,39 @@
             ],
             "outputs": [
               {
-                "localized_name": "TEXT",
-                "name": "TEXT",
-                "type": "STRING",
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
                 "links": [
-                  3
+                  5
                 ],
                 "slot_index": 0
               }
             ],
             "properties": {
-              "Node name for S&R": "Showo2Understanding",
+              "Node name for S&R": "ShowoExtrapolate",
               "models": [
                 {
-                  "name": "show-o2-1.5B-HQ-int8-convrot.safetensors",
-                  "url": "https://huggingface.co/SUSSYEATING/Show-o2-1.5B-HQ-ConvRot/resolve/main/show-o2-1.5B-HQ-int8-convrot.safetensors",
+                  "name": "show-o-512x512-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/Show-o-512x512-ConvRot/resolve/main/show-o-512x512-int8-convrot.safetensors",
                   "directory": "showo",
-                  "hash": "a2a918268b64d5c049a9b85ded04afe21f6414507d3207f8e8235069f52905ed",
+                  "hash": "9b2cbd03804b4dc7575e051d26301d8370fb44a9007c2e6612011e8ca2baedd0",
                   "hash_type": "SHA256"
                 }
               ]
             },
-            "title": "Show-o2 Understanding",
+            "title": "Show-o 512x512 Extrapolate",
             "widgets_values": [
-              "show-o2-1.5B-HQ-int8-convrot.safetensors",
-              "Describe the image in detail.",
-              256,
+              "show-o-512x512-int8-convrot.safetensors",
+              "A serene winter forest extending into the distance with snow-covered pine trees.",
+              "right",
+              0,
+              42,
+              "randomize",
+              18,
+              2.0,
               1.0,
-              1,
+              "cosine",
               "bfloat16"
             ]
           }
@@ -420,7 +522,7 @@
           {
             "id": 1,
             "origin_id": -10,
-            "origin_slot": 1,
+            "origin_slot": 3,
             "target_id": 1,
             "target_slot": 0,
             "type": "IMAGE"
@@ -435,11 +537,27 @@
           },
           {
             "id": 3,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 1,
+            "target_slot": 3,
+            "type": "COMBO"
+          },
+          {
+            "id": 4,
+            "origin_id": -10,
+            "origin_slot": 2,
+            "target_id": 1,
+            "target_slot": 5,
+            "type": "INT"
+          },
+          {
+            "id": 5,
             "origin_id": 1,
             "origin_slot": 0,
             "target_id": -20,
             "target_slot": 0,
-            "type": "STRING"
+            "type": "IMAGE"
           }
         ]
       }
