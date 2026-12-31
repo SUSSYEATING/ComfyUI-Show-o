@@ -200,7 +200,7 @@ class LFQuantizer(nn.Module):
 
     def get_indices(self, z_q):
         return (
-            (self.power_vals.reshape(1, -1, 1, 1) * (z_q > 0).float())
+            (self.power_vals.to(device=z_q.device).reshape(1, -1, 1, 1) * (z_q > 0).float())
             .sum(1, keepdim=True)
             .long()
         )
@@ -212,7 +212,7 @@ class LFQuantizer(nn.Module):
             h, w = shape
         b, _ = indices.shape
         indices = indices.reshape(-1)
-        z_q = self.embedding[indices]
+        z_q = self.embedding.to(device=indices.device)[indices]
         z_q = z_q.view(b, h, w, -1)
 
         # reshape back to match original input shape

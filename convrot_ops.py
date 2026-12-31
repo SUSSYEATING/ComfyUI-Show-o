@@ -57,11 +57,16 @@ class ConvRotInt8Linear(nn.Module):
         orig_shape = x.shape
         x_in = x.to(torch.bfloat16) if x.dtype == torch.float32 else x
         x2d = x_in.reshape(-1, orig_shape[-1])
-        bias = self.bias.to(dtype=x2d.dtype) if (self.bias is not None and self.bias.dtype != x2d.dtype) else self.bias
+        dev = x2d.device
+        w = self.weight if self.weight.device == dev else self.weight.to(dev)
+        ws = self.weight_scale if self.weight_scale.device == dev else self.weight_scale.to(dev)
+        bias = self.bias
+        if bias is not None and (bias.device != dev or bias.dtype != x2d.dtype):
+            bias = bias.to(device=dev, dtype=x2d.dtype)
         out = k.int8_linear(
             x2d,
-            self.weight,
-            self.weight_scale,
+            w,
+            ws,
             bias=bias,
             out_dtype=x.dtype,
             convrot=self.convrot,
@@ -116,24 +121,32 @@ class ConvRotPackedLinear(nn.Module):
         orig_shape = x.shape
         x_in = x.to(torch.bfloat16) if x.dtype == torch.float32 else x
         x2d = x_in.reshape(-1, orig_shape[-1])
-        bias = self.bias.to(dtype=x2d.dtype) if (self.bias is not None and self.bias.dtype != x2d.dtype) else self.bias
+        dev = x2d.device
+        sc = self.s_channel if self.s_channel.device == dev else self.s_channel.to(dev)
+        bias = self.bias
+        if bias is not None and (bias.device != dev or bias.dtype != x2d.dtype):
+            bias = bias.to(device=dev, dtype=x2d.dtype)
         if self._fast_w8 is not None:
+            w8 = self._fast_w8 if self._fast_w8.device == dev else self._fast_w8.to(dev)
             out = k.int8_linear(
                 x2d,
-                self._fast_w8,
-                self.s_channel,
+                w8,
+                sc,
                 bias=bias,
                 out_dtype=x.dtype,
                 convrot=True,
                 convrot_groupsize=self.convrot_groupsize,
             )
         else:
+            qd = self.qdata if self.qdata.device == dev else self.qdata.to(dev)
+            sr = self.s_rel if self.s_rel.device == dev else self.s_rel.to(dev)
+            cb = self.codebook if (self.codebook is None or self.codebook.device == dev) else self.codebook.to(dev)
             out = k.w4a8_int8_linear(
                 x2d,
-                self.qdata,
-                self.s_rel,
-                self.s_channel,
-                codebook=self.codebook,
+                qd,
+                sr,
+                sc,
+                codebook=cb,
                 bias=bias,
                 group_size=self.group_size,
                 convrot_groupsize=self.convrot_groupsize,

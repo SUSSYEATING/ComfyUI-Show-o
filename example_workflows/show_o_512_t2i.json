@@ -1,0 +1,426 @@
+{
+  "id": "45cafeef-fc72-511c-8a43-c6bcba33b3fd",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "3246b7a9-ffa2-5a33-bf23-dc6963767e29",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        500,
+        290
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": null,
+          "label": "Prompt",
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": null,
+          "label": "Seed",
+          "widget": {
+            "name": "seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "Image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0,
+          "label": "Image"
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "previewExposures": [],
+        "control_after_generate": "randomize"
+      },
+      "title": "Show-o 512x512 T2I",
+      "widgets_values": [
+        "A sleek futuristic glass sports car parked on a rain-slicked Tokyo street at night, neon reflections, sharp focus.",
+        42
+      ],
+      "widgets_values_named": {
+        "prompt": "A sleek futuristic glass sports car parked on a rain-slicked Tokyo street at night, neon reflections, sharp focus.",
+        "seed": 42
+      }
+    },
+    {
+      "id": 2,
+      "type": "SaveImage",
+      "pos": [
+        570,
+        0
+      ],
+      "size": [
+        390,
+        390
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        },
+        {
+          "localized_name": "filename_prefix",
+          "name": "filename_prefix",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "filename_prefix"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "images",
+          "name": "images",
+          "type": "IMAGE",
+          "links": [],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "title": "Save Image",
+      "widgets_values": [
+        "Show_o_512_T2I"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Show_o_512_T2I"
+      }
+    },
+    {
+      "id": 3,
+      "type": "MarkdownNote",
+      "pos": [
+        0,
+        375
+      ],
+      "size": [
+        500,
+        175
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "title": "Show-o 512x512 T2I",
+      "widgets_values": [
+        "### Show-o 512x512 (INT8 ConvRot) — Text to Image\n- **Model:** `show-o-512x512-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o-512x512-ConvRot`).\n- **Defaults:** Native fixed `512x512`, 50 MaskGIT steps, `guidance_scale=5.0`, `cosine` schedule.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+      ],
+      "widgets_values_named": {
+        "text": "### Show-o 512x512 (INT8 ConvRot) — Text to Image\n- **Model:** `show-o-512x512-int8-convrot.safetensors` in `ComfyUI/models/showo/` (`SUSSYEATING/Show-o-512x512-ConvRot`).\n- **Defaults:** Native fixed `512x512`, 50 MaskGIT steps, `guidance_scale=5.0`, `cosine` schedule.\n- **Custom Node:** `ComfyUI-Show-o` (ComfyUI Manager)."
+      },
+      "color": "#222",
+      "bgcolor": "#000"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.85,
+      "offset": [
+        80,
+        60
+      ]
+    },
+    "workflowRendererVersion": "LG",
+    "ue_links": []
+  },
+  "version": 0.4,
+  "definitions": {
+    "subgraphs": [
+      {
+        "id": "3246b7a9-ffa2-5a33-bf23-dc6963767e29",
+        "version": 1,
+        "state": {
+          "lastGroupId": 0,
+          "lastNodeId": 1,
+          "lastLinkId": 3,
+          "lastRerouteId": 0
+        },
+        "revision": 0,
+        "config": {},
+        "name": "Show-o 512x512 T2I",
+        "inputNode": {
+          "id": -10,
+          "bounding": [
+            -360,
+            0,
+            180,
+            104
+          ]
+        },
+        "outputNode": {
+          "id": -20,
+          "bounding": [
+            600,
+            0,
+            180,
+            100
+          ]
+        },
+        "inputs": [
+          {
+            "id": "06da7c14-d5e9-53e2-9bcf-684632e43a9f",
+            "name": "prompt",
+            "type": "STRING",
+            "linkIds": [
+              1
+            ],
+            "pos": [
+              -180,
+              30
+            ],
+            "label": "Prompt",
+            "localized_name": "Prompt"
+          },
+          {
+            "id": "9f035731-1779-56da-86d3-f3fbb6b26112",
+            "name": "seed",
+            "type": "INT",
+            "linkIds": [
+              2
+            ],
+            "pos": [
+              -180,
+              58
+            ],
+            "label": "Seed",
+            "localized_name": "Seed"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "2663df33-49ac-5bca-b59b-76596f8c1a6b",
+            "name": "image",
+            "type": "IMAGE",
+            "linkIds": [
+              3
+            ],
+            "pos": [
+              620,
+              30
+            ],
+            "label": "Image"
+          }
+        ],
+        "widgets": [],
+        "nodes": [
+          {
+            "id": 1,
+            "type": "ShowoT2I",
+            "pos": [
+              0,
+              0
+            ],
+            "size": [
+              420,
+              340
+            ],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "localized_name": "model_name",
+                "name": "model_name",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "model_name"
+                }
+              },
+              {
+                "localized_name": "prompt",
+                "name": "prompt",
+                "type": "STRING",
+                "link": 1,
+                "widget": {
+                  "name": "prompt"
+                }
+              },
+              {
+                "localized_name": "width",
+                "name": "width",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "width"
+                }
+              },
+              {
+                "localized_name": "height",
+                "name": "height",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "height"
+                }
+              },
+              {
+                "localized_name": "seed",
+                "name": "seed",
+                "type": "INT",
+                "link": 2,
+                "widget": {
+                  "name": "seed"
+                }
+              },
+              {
+                "localized_name": "steps",
+                "name": "steps",
+                "type": "INT",
+                "link": null,
+                "widget": {
+                  "name": "steps"
+                }
+              },
+              {
+                "localized_name": "guidance_scale",
+                "name": "guidance_scale",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "guidance_scale"
+                }
+              },
+              {
+                "localized_name": "temperature",
+                "name": "temperature",
+                "type": "FLOAT",
+                "link": null,
+                "widget": {
+                  "name": "temperature"
+                }
+              },
+              {
+                "localized_name": "mask_schedule",
+                "name": "mask_schedule",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "mask_schedule"
+                }
+              },
+              {
+                "localized_name": "precision",
+                "name": "precision",
+                "type": "COMBO",
+                "link": null,
+                "widget": {
+                  "name": "precision"
+                }
+              }
+            ],
+            "outputs": [
+              {
+                "localized_name": "IMAGE",
+                "name": "IMAGE",
+                "type": "IMAGE",
+                "links": [
+                  3
+                ],
+                "slot_index": 0
+              }
+            ],
+            "properties": {
+              "Node name for S&R": "ShowoT2I",
+              "models": [
+                {
+                  "name": "show-o-512x512-int8-convrot.safetensors",
+                  "url": "https://huggingface.co/SUSSYEATING/Show-o-512x512-ConvRot/resolve/main/show-o-512x512-int8-convrot.safetensors",
+                  "directory": "showo",
+                  "hash": "9b2cbd03804b4dc7575e051d26301d8370fb44a9007c2e6612011e8ca2baedd0",
+                  "hash_type": "SHA256"
+                }
+              ]
+            },
+            "title": "Show-o 512x512 T2I",
+            "widgets_values": [
+              "show-o-512x512-int8-convrot.safetensors",
+              "A sleek futuristic glass sports car parked on a rain-slicked Tokyo street at night, neon reflections, sharp focus.",
+              512,
+              512,
+              42,
+              "randomize",
+              50,
+              5.0,
+              1.0,
+              "cosine",
+              "bfloat16"
+            ]
+          }
+        ],
+        "links": [
+          {
+            "id": 1,
+            "origin_id": -10,
+            "origin_slot": 0,
+            "target_id": 1,
+            "target_slot": 1,
+            "type": "STRING"
+          },
+          {
+            "id": 2,
+            "origin_id": -10,
+            "origin_slot": 1,
+            "target_id": 1,
+            "target_slot": 4,
+            "type": "INT"
+          },
+          {
+            "id": 3,
+            "origin_id": 1,
+            "origin_slot": 0,
+            "target_id": -20,
+            "target_slot": 0,
+            "type": "IMAGE"
+          }
+        ]
+      }
+    ]
+  }
+}

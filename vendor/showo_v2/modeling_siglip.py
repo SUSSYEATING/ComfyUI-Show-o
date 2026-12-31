@@ -56,16 +56,17 @@ _CHECKPOINT_FOR_DOC = "google/siglip-base-patch16-224"
 
 
 class LayerNorm(nn.LayerNorm):
-    """Subclass torch's LayerNorm to handle fp16."""
+    """Subclass torch's LayerNorm to handle fp16 and DynamicVRAM device casting."""
 
     def forward(self, x: torch.Tensor):
         orig_type = x.dtype
-        # ret = super().forward(x.type(torch.float32))
+        w = self.weight.to(device=x.device, dtype=torch.float32) if self.weight is not None else None
+        b = self.bias.to(device=x.device, dtype=torch.float32) if self.bias is not None else None
         ret = F.layer_norm(
             x.float(),
             self.normalized_shape,
-            self.weight.float() if self.weight is not None else None,
-            self.bias.float() if self.bias is not None else None,
+            w,
+            b,
             self.eps,
         )
         return ret.type(orig_type)
@@ -507,7 +508,10 @@ class SiglipFlashAttention2(SiglipAttention):
             elif hasattr(self.config, "_pre_quantization_dtype"):
                 target_dtype = self.config._pre_quantization_dtype
             else:
-                target_dtype = self.q_proj.weight.dtype
+                qp_w = self.q_proj.weight
+                target_dtype = getattr(getattr(qp_w, "_params", None), "orig_dtype", None) or (
+                    qp_w.dtype if qp_w.dtype.is_floating_point else torch.bfloat16
+                )
 
             logger.warning_once(
                 f"The input hidden states seems to be silently casted in float32, this might be related to"

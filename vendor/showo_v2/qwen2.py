@@ -430,7 +430,10 @@ class Qwen2FlashAttention2(Qwen2Attention):
             elif hasattr(self.config, "_pre_quantization_dtype"):
                 target_dtype = self.config._pre_quantization_dtype
             else:
-                target_dtype = self.q_proj.weight.dtype
+                qp_w = self.q_proj.weight
+                target_dtype = getattr(getattr(qp_w, "_params", None), "orig_dtype", None) or (
+                    qp_w.dtype if qp_w.dtype.is_floating_point else torch.bfloat16
+                )
 
             logger.warning_once(
                 f"The input hidden states seems to be silently casted in float32, this might be related to"

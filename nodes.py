@@ -21,7 +21,12 @@ import comfy.utils
 import folder_paths
 from comfy_api.latest import io
 
-from .convrot_ops import apply_convrot_state_dict, has_convrot_keys
+from .convrot_ops import _retie_showo2_lm_head, apply_convrot_state_dict, has_convrot_keys
+from .model_patcher import (
+    ShowoComponentPatcher,
+    enable_comfy_weight_streaming,
+    hydrate_convrot_to_quantized_tensors,
+)
 from .vendor.showo_v1 import (
     MAGVITv2,
     UniversalPrompting,
@@ -282,13 +287,28 @@ _SHOWO_V1_DEFAULT_CFG = {
 }
 
 
+def _cast_offload_module(mod: torch.nn.Module, offload_device: torch.device, dtype: torch.dtype) -> None:
+    try:
+        from comfy.quant_ops import QuantizedTensor
+    except Exception:
+        QuantizedTensor = None
+
+    def _cast_fn(t: torch.Tensor):
+        if QuantizedTensor is not None and isinstance(t, QuantizedTensor):
+            return t
+        if t.is_floating_point() and t.dtype != dtype:
+            return t.to(device=offload_device, dtype=dtype)
+        return t.to(device=offload_device) if t.device != offload_device else t
+
+    mod._apply(_cast_fn)
+
+
 def _load_showo_v1(model_name: str, precision: str):
     key = ("v1", model_name, precision)
     if _CACHE["key"] == key and _CACHE["bundle"] is not None:
         return _CACHE["bundle"]
 
     _clear_cache()
-    comfy.model_management.unload_all_models()
 
     found = _discover_v1_models()
     if model_name not in found:
@@ -300,6 +320,7 @@ def _load_showo_v1(model_name: str, precision: str):
     target = found[model_name]
 
     device = comfy.model_management.get_torch_device()
+    offload_device = comfy.model_management.unet_offload_device()
     dtype = _get_precision(precision)
 
     if target.is_dir():
@@ -330,7 +351,7 @@ def _load_showo_v1(model_name: str, precision: str):
         cond_dropout_prob=0.1,
     )
 
-    # MAGVIT-v2 visual tokenizer: local models/showo/magvitv2 -> HF local cache -> HF download
+    # MAGVIT-v2 visual tokenizer on CPU -> managed by ComfyUI DynamicVRAM
     local_vq = _find_local_aux(("magvitv2", "pytorch_model.safetensors"))
     if local_vq is not None:
         vq_path = local_vq
@@ -343,9 +364,11 @@ def _load_showo_v1(model_name: str, precision: str):
     vq_sd = _load_state_dict_file(vq_path)
     vq_model.load_state_dict(vq_sd, strict=True)
     del vq_sd
-    vq_model.to(device=device, dtype=torch.float32).requires_grad_(False).eval()
+    vq_model.to(device=offload_device, dtype=torch.float32).requires_grad_(False).eval()
+    enable_comfy_weight_streaming(vq_model)
+    vq_patcher = ShowoComponentPatcher.create(vq_model, device, offload_device)
 
-    # Load Show-o Phi-1.5 backbone (native transformers PhiForCausalLM + ConvRot support)
+    # Load Show-o Phi-1.5 backbone onto CPU -> native ComfyUI DynamicVRAM + QuantizedTensor streaming
     sd = _load_state_dict_file(weight_path)
     is_convrot = has_convrot_keys(sd)
     eff_dtype = torch.bfloat16 if (is_convrot and dtype == torch.float32) else dtype
@@ -355,14 +378,34 @@ def _load_showo_v1(model_name: str, precision: str):
     phi_cfg._attn_implementation = "sdpa"
 
     phi = PhiForCausalLM(phi_cfg).to(dtype=eff_dtype)
-    q_info = apply_convrot_state_dict(phi, sd, dtype=eff_dtype, strip_prefix="showo.")
+    pl = len("showo.")
+    norm_sd = {k[pl:] if k.startswith("showo.") else k: v for k, v in sd.items()}
     del sd
-    phi.to(device=device).requires_grad_(False).eval()
-    print(f"[Show-o] Loaded '{model_name}' -> {q_info} (dtype={eff_dtype})", flush=True)
+
+    hydrated_fmt = hydrate_convrot_to_quantized_tensors(norm_sd, compute_dtype=eff_dtype)
+    if hydrated_fmt is not None or not any(k.endswith(".comfy_quant") for k in norm_sd):
+        missing, unexpected = phi.load_state_dict(norm_sd, strict=False, assign=True)
+        if missing or unexpected:
+            raise RuntimeError(f"Show-o v1 state dict mismatch: missing={missing[:5]}, unexpected={unexpected[:5]}")
+        _cast_offload_module(phi, offload_device, eff_dtype)
+        streamed = enable_comfy_weight_streaming(phi)
+        q_info = {"mode": "comfy_dynamic_vram", "format": hydrated_fmt or str(eff_dtype), "streamed_modules": streamed}
+    else:
+        q_info = apply_convrot_state_dict(phi, norm_sd, dtype=eff_dtype)
+        phi.to(device=offload_device)
+        streamed = enable_comfy_weight_streaming(phi)
+        q_info["mode"] = "comfy_kitchen_module_fallback"
+        q_info["streamed_modules"] = streamed
+    del norm_sd
+    phi.requires_grad_(False).eval()
+    phi_patcher = ShowoComponentPatcher.create(phi, device, offload_device)
+    print(f"[Show-o] Loaded '{model_name}' (DynamicVRAM) -> {q_info} (dtype={eff_dtype})", flush=True)
 
     bundle = {
         "phi": phi,
+        "phi_patcher": phi_patcher,
         "vq_model": vq_model,
+        "vq_patcher": vq_patcher,
         "uni_prompting": uni_prompting,
         "cfg": cfg,
         "device": device,
@@ -403,10 +446,11 @@ def _sample_showo_v1_vq(
     mask_schedule: str,
     seed: int,
 ) -> torch.Tensor:
+    comfy.model_management.load_models_gpu([bundle["phi_patcher"]])
     phi: PhiForCausalLM = bundle["phi"]
     uni_prompting: UniversalPrompting = bundle["uni_prompting"]
     cfg = bundle["cfg"]
-    device = bundle["device"]
+    device = bundle["phi_patcher"].load_device
     dtype = bundle["dtype"]
 
     num_vq_tokens = int(cfg.get("num_vq_tokens", 1024))
@@ -447,6 +491,7 @@ def _sample_showo_v1_vq(
     sampled_ids = cur_codes
 
     for step in range(steps):
+        comfy.model_management.throw_exception_if_processing_interrupted()
         unknown_map = cur_codes == mask_token_id
         if int(unknown_map.sum().item()) == 0:
             break
@@ -495,12 +540,6 @@ def _sample_text_token(logits: torch.Tensor, temperature: float = 0.8, top_k: in
 # Show-o v2 Loader (Preserved + ConvRot Ready)
 # =============================================================================
 
-def _ensure_v2_model_device(bundle: dict, device: torch.device) -> None:
-    model = bundle["model"]
-    if next(model.parameters()).device != device:
-        model.to(device=device)
-
-
 _SHOWO2_1_5B_DEFAULT_CFG = {
     "image_latent_dim": 16,
     "image_latent_height": 27,
@@ -531,11 +570,9 @@ def _resolve_showo2_default_cfg(model_name: str, sd: dict) -> dict:
 def _load_showo_v2(model_name: str, precision: str):
     key = ("v2", model_name, precision)
     if _CACHE["key"] == key and _CACHE["bundle"] is not None:
-        _ensure_v2_model_device(_CACHE["bundle"], _CACHE["bundle"]["device"])
         return _CACHE["bundle"]
 
     _clear_cache()
-    comfy.model_management.unload_all_models()
     found = _discover_v2_models()
     if model_name not in found:
         roots_str = ", ".join(str(r) for r in _get_showo_roots())
@@ -554,6 +591,7 @@ def _load_showo_v2(model_name: str, precision: str):
             vae_path = Path(hf_hub_download("Wan-AI/Wan2.1-T2V-1.3B", "Wan2.1_VAE.pth", local_files_only=False))
 
     device = comfy.model_management.get_torch_device()
+    offload_device = comfy.model_management.unet_offload_device()
     dtype = _get_precision(precision)
 
     if target.is_dir():
@@ -584,7 +622,10 @@ def _load_showo_v2(model_name: str, precision: str):
         llm_name="qwen2_5",
     )
 
-    vae_model = WanVAE(vae_pth=str(vae_path), dtype=eff_dtype, device=device)
+    # Wan2.1 VAE on CPU -> managed by ComfyUI DynamicVRAM
+    vae_model = WanVAE(vae_pth=str(vae_path), dtype=eff_dtype, device=offload_device)
+    enable_comfy_weight_streaming(vae_model.model)
+    vae_patcher = ShowoComponentPatcher.create(vae_model.model, device, offload_device)
 
     model = Showo2Qwen2_5(
         llm_vocab_size=len(text_tokenizer),
@@ -603,14 +644,34 @@ def _load_showo_v2(model_name: str, precision: str):
         add_qk_norm=cfg["add_qk_norm"],
         clip_pretrained_model_path=siglip_src,
     ).to(dtype=eff_dtype)
-    q_info = apply_convrot_state_dict(model, sd, dtype=eff_dtype)
+
+    loaded_keys = set(sd.keys())
+    hydrated_fmt = hydrate_convrot_to_quantized_tensors(sd, compute_dtype=eff_dtype)
+    if hydrated_fmt is not None or not any(k.endswith(".comfy_quant") for k in sd):
+        missing, unexpected = model.load_state_dict(sd, strict=False, assign=True)
+        _cast_offload_module(model, offload_device, eff_dtype)
+        _retie_showo2_lm_head(model, loaded_keys)
+        real_missing = [k for k in missing if k != "showo.lm_head.weight"]
+        if real_missing or unexpected:
+            raise RuntimeError(f"Show-o2 state dict mismatch: missing={real_missing[:5]}, unexpected={unexpected[:5]}")
+        streamed = enable_comfy_weight_streaming(model)
+        q_info = {"mode": "comfy_dynamic_vram", "format": hydrated_fmt or str(eff_dtype), "streamed_modules": streamed}
+    else:
+        q_info = apply_convrot_state_dict(model, sd, dtype=eff_dtype)
+        model.to(device=offload_device)
+        streamed = enable_comfy_weight_streaming(model)
+        q_info["mode"] = "comfy_kitchen_module_fallback"
+        q_info["streamed_modules"] = streamed
     del sd
-    model.to(device=device).requires_grad_(False).eval()
-    print(f"[Show-o2] Loaded '{model_name}' -> {q_info} (dtype={eff_dtype})", flush=True)
+    model.requires_grad_(False).eval()
+    model_patcher = ShowoComponentPatcher.create(model, device, offload_device)
+    print(f"[Show-o2] Loaded '{model_name}' (DynamicVRAM) -> {q_info} (dtype={eff_dtype})", flush=True)
 
     bundle = {
         "model": model,
+        "model_patcher": model_patcher,
         "vae_model": vae_model,
+        "vae_patcher": vae_patcher,
         "tokenizer": text_tokenizer,
         "token_ids": showo_token_ids,
         "cfg": cfg,
@@ -696,6 +757,7 @@ class ShowoT2I(io.ComfyNode):
             codes = _sample_showo_v1_vq(
                 bundle, prompt, init_toks, int(steps), float(guidance_scale), float(temperature), mask_schedule, int(seed)
             )
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             images = bundle["vq_model"].decode_code(codes)
         return io.NodeOutput(_comfy_image_from_nchw(images))
 
@@ -751,11 +813,13 @@ class ShowoInpaint(io.ComfyNode):
         msk_32 = _mask_to_32x32(mask, invert_mask=bool(invert_mask)).to(device=device)
 
         with torch.inference_mode():
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             init_toks = bundle["vq_model"].get_code(img_t) + off
             init_toks[msk_32] = mask_token_id
             codes = _sample_showo_v1_vq(
                 bundle, prompt, init_toks, int(steps), float(guidance_scale), float(temperature), mask_schedule, int(seed)
             )
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             images = bundle["vq_model"].decode_code(codes)
         return io.NodeOutput(_comfy_image_from_nchw(images))
 
@@ -812,6 +876,7 @@ class ShowoExtrapolate(io.ComfyNode):
         keep = max(1, min(W - 1, W // 2 - int(offset)))
 
         with torch.inference_mode():
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             src = (bundle["vq_model"].get_code(img_t) + off).reshape(1, W, W)
             left_keep = src[:, :, :-keep] - off
             right_keep = src[:, :, keep:] - off
@@ -839,6 +904,7 @@ class ShowoExtrapolate(io.ComfyNode):
                 full = torch.cat([up_keep, gen_codes], dim=-2)
 
             _, h_tok, w_tok = full.shape
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             images = bundle["vq_model"].decode_code(full.reshape(1, -1), shape=(h_tok, w_tok))
         return io.NodeOutput(_comfy_image_from_nchw(images))
 
@@ -887,6 +953,7 @@ class ShowoUnderstanding(io.ComfyNode):
         img_t = _image_transform(pil_img, resolution=512).unsqueeze(0).to(device=device, dtype=torch.float32)
 
         with torch.inference_mode():
+            comfy.model_management.load_models_gpu([bundle["vq_patcher"]])
             image_tokens = vq_model.get_code(img_t) + len(uni_prompting.text_tokenizer)
             text_ids = uni_prompting.text_tokenizer([f"USER: \n{question} ASSISTANT:"])["input_ids"]
             text_ids = torch.tensor(text_ids, dtype=torch.long, device=device)
@@ -911,6 +978,7 @@ class ShowoUnderstanding(io.ComfyNode):
             attn_mask = torch.zeros_like(bool_mask, dtype=dtype)
             attn_mask.masked_fill_(~bool_mask, torch.finfo(dtype).min)
 
+            comfy.model_management.load_models_gpu([bundle["phi_patcher"]])
             eot = int(uni_prompting.sptids_dict["<|eot|>"])
             past = DynamicCache()
             out = phi(input_ids=input_ids, attention_mask=attn_mask, past_key_values=past, use_cache=True)
@@ -920,6 +988,7 @@ class ShowoUnderstanding(io.ComfyNode):
             out_tokens: list[int] = []
 
             for _ in range(int(max_new_tokens)):
+                comfy.model_management.throw_exception_if_processing_interrupted()
                 next_tok = _sample_text_token(logits, temperature=float(temperature), top_k=int(top_k))
                 tid = int(next_tok.item())
                 out_tokens.append(tid)
@@ -1048,48 +1117,36 @@ class Showo2T2I(io.ComfyNode):
         t_schedule = _build_showo2_timesteps(int(steps), bool(do_shift), float(time_shifting_factor), image_latent_dim, device)
 
         pbar = comfy.utils.ProgressBar(max(len(t_schedule) - 1, 1))
-        high_res_offload = (int(width) * int(height) > 512 * 512) and (device.type == "cuda")
-        if high_res_offload:
-            vae_model.model.to("cpu")
-            torch.cuda.empty_cache()
+        with torch.inference_mode():
+            comfy.model_management.load_models_gpu([bundle["model_patcher"]])
+            for i in range(len(t_schedule) - 1):
+                comfy.model_management.throw_exception_if_processing_interrupted()
+                t_cur = t_schedule[i]
+                dt = t_schedule[i + 1] - t_cur
+                if use_sequential_cfg:
+                    t_vec = torch.full((1,), float(t_cur.item()), device=device, dtype=dtype)
+                    x_in = x.to(dtype)
+                    v_cond = model.t2i_generate(
+                        image_latents=x_in, t=t_vec, text_tokens=batch_text_tokens, attention_mask=block_mask,
+                        modality_positions=batch_modality_positions, max_seq_len=max_seq_len, guidance_scale=0.0,
+                    )
+                    v_uncond = model.t2i_generate(
+                        image_latents=x_in, t=t_vec, text_tokens=batch_text_tokens_null, attention_mask=block_mask_uncond,
+                        modality_positions=batch_modality_positions_null, max_seq_len=max_seq_len, guidance_scale=0.0,
+                    )
+                    v = v_uncond + float(guidance_scale) * (v_cond - v_uncond)
+                else:
+                    t_vec = torch.full((x.size(0),), float(t_cur.item()), device=device, dtype=dtype)
+                    v = model.t2i_generate(
+                        image_latents=x.to(dtype), t=t_vec, text_tokens=text_tokens, attention_mask=block_mask,
+                        modality_positions=modality_positions, max_seq_len=max_seq_len, guidance_scale=float(guidance_scale),
+                    )
+                x = x + v.float() * dt
+                pbar.update_absolute(i + 1, len(t_schedule) - 1)
 
-        try:
-            with torch.inference_mode():
-                for i in range(len(t_schedule) - 1):
-                    t_cur = t_schedule[i]
-                    dt = t_schedule[i + 1] - t_cur
-                    if use_sequential_cfg:
-                        t_vec = torch.full((1,), float(t_cur.item()), device=device, dtype=dtype)
-                        x_in = x.to(dtype)
-                        v_cond = model.t2i_generate(
-                            image_latents=x_in, t=t_vec, text_tokens=batch_text_tokens, attention_mask=block_mask,
-                            modality_positions=batch_modality_positions, max_seq_len=max_seq_len, guidance_scale=0.0,
-                        )
-                        v_uncond = model.t2i_generate(
-                            image_latents=x_in, t=t_vec, text_tokens=batch_text_tokens_null, attention_mask=block_mask_uncond,
-                            modality_positions=batch_modality_positions_null, max_seq_len=max_seq_len, guidance_scale=0.0,
-                        )
-                        v = v_uncond + float(guidance_scale) * (v_cond - v_uncond)
-                    else:
-                        t_vec = torch.full((x.size(0),), float(t_cur.item()), device=device, dtype=dtype)
-                        v = model.t2i_generate(
-                            image_latents=x.to(dtype), t=t_vec, text_tokens=text_tokens, attention_mask=block_mask,
-                            modality_positions=modality_positions, max_seq_len=max_seq_len, guidance_scale=float(guidance_scale),
-                        )
-                    x = x + v.float() * dt
-                    pbar.update_absolute(i + 1, len(t_schedule) - 1)
-
-                sample = x[:1].to(dtype).unsqueeze(2)
-                if high_res_offload:
-                    model.to("cpu")
-                    torch.cuda.empty_cache()
-                    vae_model.model.to(device)
-                images = vae_model.batch_decode(sample).squeeze(2)
-        finally:
-            if high_res_offload:
-                vae_model.model.to(device)
-                model.to(device)
-                torch.cuda.empty_cache()
+            sample = x[:1].to(dtype).unsqueeze(2)
+            comfy.model_management.load_models_gpu([bundle["vae_patcher"]])
+            images = vae_model.batch_decode(sample).squeeze(2)
 
         return io.NodeOutput(_comfy_image_from_nchw(images))
 
@@ -1149,7 +1206,9 @@ class Showo2Understanding(io.ComfyNode):
         q_ids = tokenizer(question, add_special_tokens=False)["input_ids"]
 
         with torch.inference_mode():
+            comfy.model_management.load_models_gpu([bundle["vae_patcher"]])
             image_latents = vae_model.sample(img_t.unsqueeze(2)).squeeze(2).to(dtype)
+            comfy.model_management.load_models_gpu([bundle["model_patcher"]])
             image_embeds_und = model.image_embedder_und(image_latents)
             image_embeds_gen = model.image_embedder_gen(image_latents)
             pos_ids = torch.arange(27 * 27, device=device).unsqueeze(0)
@@ -1193,6 +1252,7 @@ class Showo2Understanding(io.ComfyNode):
             out_tokens: list[int] = []
 
             for _ in range(int(max_new_tokens)):
+                comfy.model_management.throw_exception_if_processing_interrupted()
                 next_tok = _sample_text_token(logits, temperature=float(temperature), top_k=int(top_k))
                 tid = int(next_tok.item())
                 if tid == eos_id:

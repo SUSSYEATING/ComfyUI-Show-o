@@ -33,6 +33,18 @@ class CausalConv3d(nn.Conv3d):
             padding[4] -= cache_x.shape[2]
         x = F.pad(x, padding)
 
+        if getattr(self, "comfy_cast_weights", False) or self.weight.device != x.device or self.weight.dtype != x.dtype:
+            try:
+                import comfy.ops as _cops
+                if hasattr(_cops, "CastBiasWeightContext"):
+                    with _cops.CastBiasWeightContext(self, x, offloadable=True) as (w, b):
+                        return self._conv_forward(x, w, b)
+                w, b = _cops.cast_bias_weight(self, x)
+                return self._conv_forward(x, w, b)
+            except Exception:
+                w = self.weight.to(device=x.device, dtype=x.dtype)
+                b = self.bias.to(device=x.device, dtype=x.dtype) if self.bias is not None else None
+                return self._conv_forward(x, w, b)
         return super().forward(x)
 
 
@@ -49,9 +61,11 @@ class RMS_norm(nn.Module):
         self.bias = nn.Parameter(torch.zeros(shape)) if bias else 0.
 
     def forward(self, x):
+        gamma = self.gamma.to(device=x.device, dtype=x.dtype)
+        bias = self.bias.to(device=x.device, dtype=x.dtype) if isinstance(self.bias, torch.Tensor) else self.bias
         return F.normalize(
             x, dim=(1 if self.channel_first else
-                    -1)) * self.scale * self.gamma + self.bias
+                    -1)) * self.scale * gamma + bias
 
 
 class Upsample(nn.Upsample):
@@ -647,33 +661,44 @@ class WanVAE:
             z_dim=z_dim,
         ).eval().requires_grad_(False).to(device)
 
+    def _scale_for(self, x: torch.Tensor):
+        return [s.to(device=x.device, dtype=self.dtype) for s in self.scale]
+
     def batch_decode(self, zs):
-        with amp.autocast("cuda", dtype=self.dtype):
-            return self.model.decode(zs, self.scale).float().clamp_(-1, 1)
+        dev_type = zs.device.type
+        scale = self._scale_for(zs)
+        with amp.autocast(dev_type, dtype=self.dtype, enabled=(dev_type != "cpu" or self.dtype == torch.bfloat16)):
+            return self.model.decode(zs, scale).float().clamp_(-1, 1)
 
     def sample(self, videos, deterministic=False, return_features=False):
-        with amp.autocast("cuda", dtype=self.dtype):
+        dev_type = videos.device.type
+        scale = self._scale_for(videos)
+        with amp.autocast(dev_type, dtype=self.dtype, enabled=(dev_type != "cpu" or self.dtype == torch.bfloat16)):
             if return_features:
-                out, feats = self.model.sample(videos, self.scale, deterministic=deterministic,
+                out, feats = self.model.sample(videos, scale, deterministic=deterministic,
                                                return_features=return_features)
                 return out.float(), feats.float()
             else:
-                return self.model.sample(videos, self.scale, deterministic=deterministic).float()
+                return self.model.sample(videos, scale, deterministic=deterministic).float()
 
     def per_decode(self, zs):
         outputs = []
-        with amp.autocast("cuda", dtype=self.dtype):
+        dev_type = zs.device.type
+        scale = self._scale_for(zs)
+        with amp.autocast(dev_type, dtype=self.dtype, enabled=(dev_type != "cpu" or self.dtype == torch.bfloat16)):
             for i in range(zs.shape[0]):
-                outputs.append(self.model.decode(zs[i][None], self.scale).float().clamp_(-1, 1))
+                outputs.append(self.model.decode(zs[i][None], scale).float().clamp_(-1, 1))
         return torch.cat(outputs, dim=0)
 
     def per_sample(self, videos, deterministic=False, return_features=False):
-        with amp.autocast("cuda", dtype=self.dtype):
+        dev_type = videos.device.type
+        scale = self._scale_for(videos)
+        with amp.autocast(dev_type, dtype=self.dtype, enabled=(dev_type != "cpu" or self.dtype == torch.bfloat16)):
             if return_features:
                 outputs = []
                 features = []
                 for i in range(videos.shape[0]):
-                    out, feats = self.model.sample(videos[i][None], self.scale, deterministic=deterministic,
+                    out, feats = self.model.sample(videos[i][None], scale, deterministic=deterministic,
                                                    return_features=return_features)
                     outputs.append(out)
                     features.append(feats)
@@ -683,7 +708,7 @@ class WanVAE:
             else:
                 outputs = []
                 for i in range(videos.shape[0]):
-                    out = self.model.sample(videos[i][None], self.scale, deterministic=deterministic).float()
+                    out = self.model.sample(videos[i][None], scale, deterministic=deterministic).float()
                     outputs.append(out)
                 outputs = torch.cat(outputs, dim=0)
                 return outputs.float()

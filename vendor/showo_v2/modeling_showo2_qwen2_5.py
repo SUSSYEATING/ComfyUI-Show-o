@@ -228,7 +228,7 @@ class Showo2Qwen2_5(ModelMixin, ConfigMixin):
                 h_,
                 w_,
                 1,
-            )
+            ).to(device=image_embeds_und.device, dtype=image_embeds_und.dtype)
             image_embeds_und = self.und_trans(image_embeds_und)['last_hidden_state']
         if T != 0:
             image_embeds_und = image_embeds_und.reshape(b, T, image_embeds_und.shape[1], -1)
@@ -335,7 +335,7 @@ class Showo2Qwen2_5(ModelMixin, ConfigMixin):
                     h_,
                     w_,
                     1,
-                )
+                ).to(device=image_embeds_und.device, dtype=image_embeds_und.dtype)
                 image_embeds_und = self.und_trans(image_embeds_und)['last_hidden_state']
             if T != 0:
                 image_embeds_und = image_embeds_und.reshape(b, T, image_embeds_und.shape[1], -1)

@@ -1,6 +1,6 @@
 # ComfyUI-Show-o
 
-ComfyUI custom nodes for **Show-o (`512×512`)** and **Show-o2 (`1.5B` / `1.5B-HQ`)** — supporting both **BF16/FP32** and single-file **ConvRot (`INT8`, `INT6`, `INT4`)** checkpoints via `comfy-kitchen`.
+ComfyUI custom nodes for **Show-o (`512×512`)** and **Show-o2 (`1.5B` / `1.5B-HQ`)** — supporting both **BF16/FP32** and single-file **ConvRot (`INT8`, `INT6`, `INT4`)** checkpoints via `comfy-kitchen` and native ComfyUI DynamicVRAM streaming (`CoreModelPatcher` / `ModelPatcherDynamic`).
 
 ---
 
@@ -50,6 +50,20 @@ pip install -r ComfyUI-Show-o/requirements.txt
    - **Show-o `512×512`:** `showlab/magvitv2` and `microsoft/phi-1_5` tokenizer files load locally if present or auto-download from Hugging Face Hub on first run.
    - **Show-o2 `1.5B` / `1.5B-HQ`:** `Wan2.1_VAE.pth` (`Wan-AI/Wan2.1-T2V-1.3B`), `Qwen/Qwen2.5-1.5B-Instruct` tokenizer/config, and `google/siglip-so400m-patch14-384` config load locally if present or auto-download on first run.
 2. Restart ComfyUI and search for **Show-o** in the node menu.
+
+---
+
+## Example Workflows
+
+Drag any image below into ComfyUI to load the workflow, or download the JSON directly. Also available in ComfyUI's **Templates** browser after installing the node pack.
+
+<table>
+<tr>
+<td align="center"><img src="example_workflows/show_o2_t2i.png" width="190" alt="Show-o2 T2I"><br><b>Show-o2 T2I</b><br><a href="example_workflows/show_o2_t2i.json">JSON</a> · <a href="example_workflows/show_o2_t2i.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o2_understanding.png" width="190" alt="Show-o2 Understanding"><br><b>Show-o2 Understanding</b><br><a href="example_workflows/show_o2_understanding.json">JSON</a> · <a href="example_workflows/show_o2_understanding.png">PNG</a></td>
+<td align="center"><img src="example_workflows/show_o_512_t2i.png" width="190" alt="Show-o 512x512 T2I"><br><b>Show-o 512x512 T2I</b><br><a href="example_workflows/show_o_512_t2i.json">JSON</a> · <a href="example_workflows/show_o_512_t2i.png">PNG</a></td>
+</tr>
+</table>
 
 ---
 
